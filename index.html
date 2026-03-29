@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elecciones Escolares 2026 - Villa Margarita</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a237e; --accent: #ffd600; --bg: #f4f6fb; --card: #ffffff;
+    --text: #1a1a2e; --muted: #6b7280; --border: #e0e4ef;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* HERO */
+  .hero { background:linear-gradient(135deg,#1a237e 0%,#283593 50%,#3949ab 100%); color:white; padding:60px 40px 80px; text-align:center; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; background:rgba(255,214,0,0.08); border-radius:50%; }
+  .hero::after  { content:''; position:absolute; bottom:-80px; left:-40px; width:400px; height:400px; background:rgba(255,255,255,0.04); border-radius:50%; }
+  .hero-badge { display:inline-block; background:var(--accent); color:var(--primary); font-weight:700; font-size:11px; letter-spacing:3px; text-transform:uppercase; padding:6px 18px; border-radius:20px; margin-bottom:20px; }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,52px); font-weight:900; line-height:1.15; margin-bottom:12px; }
+  .hero h1 span { color:var(--accent); }
+  .hero p { font-size:16px; opacity:0.75; font-weight:300; }
+  .hero-stats { display:flex; justify-content:center; gap:40px; margin-top:40px; flex-wrap:wrap; }
+  .hero-stat { text-align:center; }
+  .hero-stat .num { font-family:'Playfair Display',serif; font-size:36px; font-weight:900; color:var(--accent); display:block; }
+  .hero-stat .lbl { font-size:12px; opacity:0.7; text-transform:uppercase; letter-spacing:1.5px; }
+
+  /* NAV */
+  .nav-container { background:white; box-shadow:0 2px 12px rgba(0,0,0,0.07); position:sticky; top:0; z-index:100; }
+  .nav-tabs { display:flex; overflow-x:auto; max-width:1100px; margin:0 auto; padding:0 20px; scrollbar-width:none; }
+  .nav-tabs::-webkit-scrollbar { display:none; }
+  .nav-tab { padding:18px 22px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; white-space:nowrap; border-bottom:3px solid transparent; transition:all 0.2s; background:none; border-top:none; border-left:none; border-right:none; font-family:'DM Sans',sans-serif; }
+  .nav-tab:hover { color:var(--primary); }
+  .nav-tab.active { color:var(--primary); border-bottom-color:var(--accent); }
+
+  /* CONTENT */
+  .content { max-width:1100px; margin:0 auto; padding:40px 20px 80px; }
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom:36px; }
+  .section-tag { font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--primary); opacity:0.5; margin-bottom:8px; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(24px,3vw,36px); font-weight:900; color:var(--text); line-height:1.2; }
+  .section-title span { color:var(--primary); }
+  .section-desc { margin-top:12px; font-size:15px; color:var(--muted); max-width:620px; line-height:1.6; }
+
+  /* WINNER BANNER */
+  .winner-banner { background:linear-gradient(135deg,var(--primary),#3949ab); color:white; border-radius:16px; padding:28px 32px; margin-bottom:32px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+  .winner-trophy { font-size:48px; line-height:1; }
+  .winner-info h3 { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; margin-bottom:4px; }
+  .winner-info p { font-size:13px; opacity:0.7; text-transform:uppercase; letter-spacing:1.5px; }
+  .winner-pct { margin-left:auto; font-family:'Playfair Display',serif; font-size:52px; font-weight:900; color:var(--accent); line-height:1.1; text-align:right; }
+  .winner-pct span { font-size:16px; color:rgba(255,255,255,0.6); font-family:'DM Sans',sans-serif; font-weight:400; display:block; }
+
+  /* CHART CARD */
+  .chart-card { background:var(--card); border-radius:16px; padding:28px 28px 20px; box-shadow:0 2px 16px rgba(0,0,0,0.06); margin-bottom:28px; border:1px solid var(--border); }
+  .chart-card-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; gap:16px; flex-wrap:wrap; }
+  .chart-card-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--text); }
+  .chart-card-sub { font-size:13px; color:var(--muted); margin-top:4px; }
+  .grade-badge { background:var(--primary); color:white; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:5px 14px; border-radius:20px; white-space:nowrap; }
+  .chart-wrap { position:relative; height:220px; }
+  .chart-wrap.tall { height:280px; }
+
+  /* ANALYSIS */
+  .analysis { background:#f8faff; border-left:4px solid var(--primary); border-radius:0 10px 10px 0; padding:16px 20px; margin-top:16px; }
+  .analysis-title { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--primary); margin-bottom:8px; opacity:0.7; }
+  .analysis p { font-size:14px; color:var(--text); line-height:1.65; }
+  .analysis strong { color:var(--primary); }
+
+  /* PODIUM */
+  .podium-row { display:flex; flex-direction:column; gap:10px; }
+  .podium-item { display:flex; align-items:center; gap:12px; background:white; border:1px solid var(--border); border-radius:10px; padding:12px 16px; }
+  .podium-rank { font-family:'Playfair Display',serif; font-size:20px; font-weight:900; color:var(--border); min-width:28px; text-align:center; }
+  .podium-rank.r1 { color:#ffd600; } .podium-rank.r2 { color:#b0bec5; } .podium-rank.r3 { color:#a1887f; }
+  .podium-name { flex:1; font-weight:600; font-size:13px; }
+  .podium-bar-wrap { flex:2; height:7px; background:var(--bg); border-radius:4px; overflow:hidden; }
+  .podium-bar { height:100%; border-radius:4px; }
+  .podium-pct { font-weight:700; font-size:14px; min-width:46px; text-align:right; color:var(--primary); }
+
+  /* ── CONSEJO: GRADE FILTER BAR ── */
+  .grade-filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px; align-items:center; }
+  .grade-filter-label { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-right:4px; }
+  .gf-btn { padding:7px 16px; border-radius:24px; border:2px solid var(--border); background:white; color:var(--text); font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.18s; }
+  .gf-btn:hover { border-color:var(--primary); color:var(--primary); }
+  .gf-btn.active { background:var(--primary); border-color:var(--primary); color:white; }
+
+  /* ── CONSEJO: GRADE SUMMARY CARDS ── */
+  .grade-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; margin-bottom:32px; }
+  .grade-summary-card {
+    background:white; border:2px solid var(--border); border-radius:14px; padding:18px 16px;
+    cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden;
+  }
+  .grade-summary-card::after {
+    content:''; position:absolute; top:0; left:0; width:4px; height:100%;
+    background:var(--primary); border-radius:4px 0 0 4px; transform:scaleY(0); transition:transform 0.2s;
+  }
+  .grade-summary-card:hover { border-color:var(--primary); box-shadow:0 6px 24px rgba(26,35,126,0.12); transform:translateY(-2px); }
+  .grade-summary-card:hover::after { transform:scaleY(1); }
+  .grade-summary-card.selected { border-color:var(--primary); background:#f0f3ff; }
+  .grade-summary-card.selected::after { transform:scaleY(1); }
+  .gsc-grade { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--primary); opacity:0.55; margin-bottom:6px; }
+  .gsc-winner { font-family:'Playfair Display',serif; font-size:14px; font-weight:700; color:var(--text); line-height:1.3; margin-bottom:10px; }
+  .gsc-bar-wrap { height:5px; background:var(--bg); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+  .gsc-bar-fill { height:100%; background:var(--primary); border-radius:3px; }
+  .gsc-pct-label { font-size:11px; color:var(--muted); font-weight:600; }
+  .gsc-meta { font-size:11px; color:var(--muted); margin-top:4px; }
+  .gsc-arrow { position:absolute; top:16px; right:14px; font-size:16px; color:var(--primary); opacity:0.25; transition:all 0.2s; }
+  .grade-summary-card:hover .gsc-arrow { opacity:1; transform:translateX(3px); }
+
+  /* ── CONSEJO: DETAIL PANEL ── */
+  .grade-detail-panel { display:none; animation:fadeSlide 0.3s ease; }
+  .grade-detail-panel.visible { display:block; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .back-btn { display:inline-flex; align-items:center; gap:8px; background:none; border:2px solid var(--border); border-radius:24px; padding:8px 18px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; font-family:'DM Sans',sans-serif; margin-bottom:24px; transition:all 0.18s; }
+  .back-btn:hover { border-color:var(--primary); color:var(--primary); }
+
+  /* PIE + PODIUM GRID */
+  .pie-podium-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; }
+  @media(max-width:600px){ .pie-podium-grid{grid-template-columns:1fr;} }
+
+  footer { text-align:center; padding:30px; font-size:12px; color:var(--muted); border-top:1px solid var(--border); }
+  @media(max-width:600px){ .hero{padding:40px 20px 60px;} .winner-pct{font-size:36px;} .chart-wrap{height:180px;} .chart-wrap.tall{height:240px;} }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">⚖️ Acta Oficial de Escrutinio</div>
+  <h1>Elecciones Escolares <span>2026</span></h1>
+  <p>Institución Educativa Villa Margarita &nbsp;·&nbsp; Montería &nbsp;·&nbsp; 27 de marzo de 2026</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="num">11</span><span class="lbl">Mesas</span></div>
+    <div class="hero-stat"><span class="num">9</span><span class="lbl">Grados</span></div>
+    <div class="hero-stat"><span class="num">3</span><span class="lbl">Cargos</span></div>
+  </div>
+</div>
+
+<div class="nav-container">
+  <div class="nav-tabs">
+    <button class="nav-tab active"  onclick="showSection('consejo',this)">Consejo Estudiantil</button>
+    <button class="nav-tab" onclick="showSection('contraloria',this)">Contraloría</button>
+    <button class="nav-tab" onclick="showSection('personeria',this)">Personería</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════ CONSEJO ══════════════ -->
+<div id="consejo" class="section active">
+  <div class="section-header">
+    <div class="section-tag">Resultados por Grado</div>
+    <div class="section-title">Consejo <span>Estudiantil</span></div>
+    <div class="section-desc">Cada grado eligió su representante de forma independiente. Usa el filtro para ir directo a un grado, o haz clic en cualquier tarjeta para ver el detalle completo con gráfico y análisis.</div>
+  </div>
+
+  <div class="grade-filter-bar">
+    <span class="grade-filter-label">Grado:</span>
+    <button class="gf-btn active" onclick="filterGrade('all',this)">Todos</button>
+    <button class="gf-btn" onclick="filterGrade('3',this)">3°</button>
+    <button class="gf-btn" onclick="filterGrade('4',this)">4°</button>
+    <button class="gf-btn" onclick="filterGrade('5',this)">5°</button>
+    <button class="gf-btn" onclick="filterGrade('6',this)">6°</button>
+    <button class="gf-btn" onclick="filterGrade('7',this)">7°</button>
+    <button class="gf-btn" onclick="filterGrade('8',this)">8°</button>
+    <button class="gf-btn" onclick="filterGrade('9',this)">9°</button>
+    <button class="gf-btn" onclick="filterGrade('10',this)">10°</button>
+    <button class="gf-btn" onclick="filterGrade('11',this)">11°</button>
+  </div>
+
+  <div class="grade-grid" id="gradeGrid">
+    <div class="grade-summary-card" data-grade="3" onclick="openDetail('3')">
+      <div class="gsc-grade">Grado 3°</div>
+      <div class="gsc-winner">Yuraidis Maria Mercado Morales</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:35.6%"></div></div>
+      <div class="gsc-pct-label">35.6% de los votos</div>
+      <div class="gsc-meta">3 candidatos · 3 mesas</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="4" onclick="openDetail('4')">
+      <div class="gsc-grade">Grado 4°</div>
+      <div class="gsc-winner">Morales Camaño Kiara</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:22.2%"></div></div>
+      <div class="gsc-pct-label">22.2% de los votos</div>
+      <div class="gsc-meta">6 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="5" onclick="openDetail('5')">
+      <div class="gsc-grade">Grado 5°</div>
+      <div class="gsc-winner">Cogollo Torres Mauren José</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:45.1%"></div></div>
+      <div class="gsc-pct-label">45.1% de los votos</div>
+      <div class="gsc-meta">5 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="6" onclick="openDetail('6')">
+      <div class="gsc-grade">Grado 6°</div>
+      <div class="gsc-winner">Galarcio Moreno Juliana Mairel</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:40%"></div></div>
+      <div class="gsc-pct-label">40.0% de los votos</div>
+      <div class="gsc-meta">6 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="7" onclick="openDetail('7')">
+      <div class="gsc-grade">Grado 7°</div>
+      <div class="gsc-winner">Rivas Arrieta Neimar Andrés</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:29.8%"></div></div>
+      <div class="gsc-pct-label">29.8% de los votos</div>
+      <div class="gsc-meta">7 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="8" onclick="openDetail('8')">
+      <div class="gsc-grade">Grado 8°</div>
+      <div class="gsc-winner">Díaz Domínguez Rosalía</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:27.2%"></div></div>
+      <div class="gsc-pct-label">27.2% de los votos</div>
+      <div class="gsc-meta">6 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="9" onclick="openDetail('9')">
+      <div class="gsc-grade">Grado 9°</div>
+      <div class="gsc-winner">Jeiris Yolanis Castillo Bravo</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:29.4%"></div></div>
+      <div class="gsc-pct-label">29.4% de los votos</div>
+      <div class="gsc-meta">5 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="10" onclick="openDetail('10')">
+      <div class="gsc-grade">Grado 10°</div>
+      <div class="gsc-winner">Lopez Mulasco Melissa Andrea</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:34.5%"></div></div>
+      <div class="gsc-pct-label">34.5% de los votos</div>
+      <div class="gsc-meta">3 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+    <div class="grade-summary-card" data-grade="11" onclick="openDetail('11')">
+      <div class="gsc-grade">Grado 11°</div>
+      <div class="gsc-winner">Restrepo Ledesma Gustavo Adolfo</div>
+      <div class="gsc-bar-wrap"><div class="gsc-bar-fill" style="width:39.4%"></div></div>
+      <div class="gsc-pct-label">39.4% de los votos</div>
+      <div class="gsc-meta">3 candidatos · 1 mesa</div>
+      <div class="gsc-arrow">→</div>
+    </div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="grade-detail-panel" id="detailPanel">
+    <button class="back-btn" onclick="closeDetail()">← Volver a todos los grados</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════ CONTRALORÍA ══════════════ -->
+<div id="contraloria" class="section">
+  <div class="section-header">
+    <div class="section-tag">Resultados Finales</div>
+    <div class="section-title">Contraloría <span>Escolar</span></div>
+    <div class="section-desc">Consolidado de votos de las 11 mesas de votación. Se presentaron 3 candidatos para este cargo institucional.</div>
+  </div>
+  <div class="winner-banner">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-info">
+      <h3>Castro González Bellys Sofía</h3>
+      <p>Candidata Ganadora — Contraloría Escolar 2026</p>
+    </div>
+    <div class="winner-pct">65.7%<span>de los votos válidos</span></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div><div class="chart-card-title">Distribución total de votos</div><div class="chart-card-sub">Porcentaje sobre el total de votos emitidos (incluyendo votos en blanco)</div></div>
+    </div>
+    <div class="pie-podium-grid">
+      <div style="position:relative;height:260px;"><canvas id="ctrlPie"></canvas></div>
+      <div class="podium-row">
+        <div class="podium-item"><div class="podium-rank r1">1°</div><div class="podium-name">Castro González Bellys Sofía</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:65.7%;background:#1a237e;"></div></div><div class="podium-pct">65.7%</div></div>
+        <div class="podium-item"><div class="podium-rank r2">2°</div><div class="podium-name">Padilla Mendoza Yesid David</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:18.2%;background:#ffd600;"></div></div><div class="podium-pct">18.2%</div></div>
+        <div class="podium-item"><div class="podium-rank r3">3°</div><div class="podium-name">Contreras Castaño Juan José</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:12.7%;background:#e53935;"></div></div><div class="podium-pct">12.7%</div></div>
+        <div class="podium-item"><div class="podium-rank">·</div><div class="podium-name">Voto en Blanco</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:4.9%;background:#ccc;"></div></div><div class="podium-pct">4.9%</div></div>
+      </div>
+    </div>
+    <div class="analysis"><div class="analysis-title">📊 Análisis</div><p>Castro González Bellys Sofía obtuvo una <strong>victoria contundente</strong>, concentrando casi dos tercios del total de votos. La diferencia frente al segundo lugar supera los <strong>47 puntos porcentuales</strong>, reflejando un respaldo estudiantil amplio y transversal a todos los grados. El voto en blanco fue marginal (menos del 5%), indicando una participación muy decidida.</p></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-header"><div><div class="chart-card-title">Comportamiento por mesa de votación</div><div class="chart-card-sub">Porcentaje de votos obtenidos por cada candidato en cada mesa</div></div></div>
+    <div class="chart-wrap tall"><canvas id="ctrlBars"></canvas></div>
+    <div class="analysis"><div class="analysis-title">📊 Análisis</div><p>La candidata ganadora mantuvo una <strong>ventaja consistente en todas las mesas</strong>. Su punto más alto fue en la <strong>Mesa 02 - Principal (8°)</strong>, alcanzando aproximadamente el 86% de los votos. Incluso en su peor mesa, se mantuvo como primera opción, evidenciando una preferencia <strong>sólida y uniforme</strong> a lo largo de todos los grados.</p></div>
+  </div>
+</div>
+
+
+<!-- ══════════════ PERSONERÍA ══════════════ -->
+<div id="personeria" class="section">
+  <div class="section-header">
+    <div class="section-tag">Resultados Finales</div>
+    <div class="section-title">Personería <span>Estudiantil</span></div>
+    <div class="section-desc">Consolidado de votos de las 11 mesas de votación. Tres candidatos disputaron este cargo de representación estudiantil.</div>
+  </div>
+  <div class="winner-banner" style="background:linear-gradient(135deg,#00695c,#00897b);">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-info">
+      <h3>Luis Mateo Peña Mercado</h3>
+      <p>Candidato Ganador — Personería Estudiantil 2026</p>
+    </div>
+    <div class="winner-pct">43.2%<span>de los votos válidos</span></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-header"><div><div class="chart-card-title">Distribución total de votos</div><div class="chart-card-sub">Porcentaje sobre el total de votos emitidos (incluyendo votos en blanco)</div></div></div>
+    <div class="pie-podium-grid">
+      <div style="position:relative;height:260px;"><canvas id="persPie"></canvas></div>
+      <div class="podium-row">
+        <div class="podium-item"><div class="podium-rank r1">1°</div><div class="podium-name">Luis Mateo Peña Mercado</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:43.2%;background:#00897b;"></div></div><div class="podium-pct">43.2%</div></div>
+        <div class="podium-item"><div class="podium-rank r2">2°</div><div class="podium-name">Edgar Joel Vertel Doria</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:32.6%;background:#ffd600;"></div></div><div class="podium-pct">32.6%</div></div>
+        <div class="podium-item"><div class="podium-rank r3">3°</div><div class="podium-name">Cristian Lopez Echeverry</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:22.6%;background:#e53935;"></div></div><div class="podium-pct">22.6%</div></div>
+        <div class="podium-item"><div class="podium-rank">·</div><div class="podium-name">Voto en Blanco</div><div class="podium-bar-wrap"><div class="podium-bar" style="width:2.2%;background:#ccc;"></div></div><div class="podium-pct">2.2%</div></div>
+      </div>
+    </div>
+    <div class="analysis"><div class="analysis-title">📊 Análisis</div><p>La elección a Personería fue la más <strong>competitiva de las tres</strong>. Luis Mateo Peña Mercado ganó con el 43.2%, pero ningún candidato obtuvo mayoría absoluta. Edgar Joel Vertel Doria quedó segundo con el 32.6%, una diferencia de poco más de <strong>10 puntos</strong>. El voto en blanco fue mínimo (2.2%), lo que indica que los estudiantes tuvieron preferencias muy definidas.</p></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-header"><div><div class="chart-card-title">Comportamiento por mesa de votación</div><div class="chart-card-sub">Porcentaje de votos por candidato en cada mesa</div></div></div>
+    <div class="chart-wrap tall"><canvas id="persBars"></canvas></div>
+    <div class="analysis"><div class="analysis-title">📊 Análisis</div><p>El comportamiento por mesa muestra resultados <strong>variables y reñidos</strong>. Luis Mateo Peña Mercado dominó en mesas de grados <strong>4°, 5° y 6°</strong>. Edgar Joel Vertel Doria fue favorito en <strong>7°, 9° y 11°</strong>. Cristian López Echeverry tuvo su mejor desempeño en <strong>8°</strong>. Esta dispersión hace de esta elección la más <strong>plural y representativa</strong> de la jornada.</p></div>
+  </div>
+</div>
+
+</div><!-- end content -->
+<footer>Institución Educativa Villa Margarita · Montería, Córdoba · Elecciones Escolares 2026 · 27/03/2026</footer>
+
+<script>
+const C={blue:'#1a237e',yellow:'#ffd600',red:'#e53935',teal:'#00897b',grey:'#b0bec5',orange:'#f57c00',purple:'#7b1fa2',green:'#43a047',pink:'#e91e63',indigo:'#3949ab'};
+function pct(arr){const t=arr.reduce((a,b)=>a+b,0);return arr.map(v=>+((v/t)*100).toFixed(1));}
+
+// ── NAV TABS ──
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── GRADE FILTER ──
+function filterGrade(grade,btn){
+  document.querySelectorAll('.gf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  closeDetail();
+  document.querySelectorAll('.grade-summary-card').forEach(c=>{
+    c.style.display=(grade==='all'||c.dataset.grade===grade)?'':'none';
+  });
+  if(grade!=='all') openDetail(grade);
+}
+
+// ── GRADE DATA ──
+const GD={
+  '3':{mesa:'Mesa 01 y 02 – 2 de Septiembre / Mesa 01 – Alfonso López',winner:'Yuraidis Maria Mercado Morales',wp:'35.6',
+    analysis:'<strong>Yuraidis Maria Mercado Morales</strong> ganó con el <strong>35.6%</strong>, seguida muy de cerca por Castrillón Rivas Freddier con el <strong>34.1%</strong>. Una diferencia de apenas punto y medio la separa del segundo lugar. Katiusca Urdanetas Navas quedó tercera con el <strong>26.7%</strong>. El bajo voto en blanco (4.4%) refleja alta participación activa.',
+    labels:['Yuraidis Maria Mercado Morales','Castrillón Rivas Freddier','Katiusca Urdanetas Navas','Voto en Blanco'],
+    votes:[48,46,36,6],colors:[C.blue,C.teal,C.orange,C.grey]},
+  '4':{mesa:'Mesa 06 – Principal',winner:'Morales Camaño Kiara',wp:'22.2',
+    analysis:'<strong>Morales Camaño Kiara</strong> lideró con el <strong>22.2%</strong>, seguida de Castillo Lopez Jose David (20.8%) y Suárez Herrera Milan Andrés (19.4%). Fue la elección más <strong>fragmentada</strong> del consejo: 6 candidatos y ninguno superó el 23%, lo que evidencia gran diversidad de liderazgos en el grado.',
+    labels:['Morales Camaño Kiara','Castillo Lopez Jose David','Suárez Herrera Milan Andrés','Gómez Teherán Keisy','Cogollo Vargas Elian David','Cogollo Carpio Samara Michel','Voto en Blanco'],
+    votes:[16,15,14,10,8,8,1],colors:[C.blue,C.teal,C.orange,C.purple,C.pink,C.indigo,C.grey]},
+  '5':{mesa:'Mesa 07 – Principal',winner:'Cogollo Torres Mauren José',wp:'45.1',
+    analysis:'<strong>Cogollo Torres Mauren José</strong> obtuvo una <strong>victoria clara</strong> con el <strong>45.1%</strong>, más que los demás candidatos juntos. Montalvo López Marian Saray quedó segunda con el 21.9%. El voto en blanco fue nulo (0%), demostrando una participación <strong>activa y decidida</strong>.',
+    labels:['Cogollo Torres Mauren José','Montalvo Lopez Marian Saray','Morales Espitia Mariana Luz','Jamer David Montalvo Meza','Herrera Martinez Dayana','Voto en Blanco'],
+    votes:[37,18,10,9,8,0],colors:[C.blue,C.teal,C.orange,C.purple,C.pink,C.grey]},
+  '6':{mesa:'Mesa 02 – Alfonso López',winner:'Galarcio Moreno Juliana Mairel',wp:'40.0',
+    analysis:'<strong>Galarcio Moreno Juliana Mairel</strong> ganó con el <strong>40%</strong> entre 6 competidores. Araujo Reyes Deliannis Nicol quedó segunda con el 22%. La distribución variada entre los demás candidatos demuestra una <strong>elección muy competitiva</strong>.',
+    labels:['Galarcio Moreno Juliana Mairel','Araujo Reyes Deliannis Nicol','Lazaro Quintero Cristina Isabel','Fuentes Villegas Wenderlys','Mendoza Sanchez Anderson David','Fernandez Doria Sharol Juliana','Voto en Blanco'],
+    votes:[20,11,6,6,5,1,1],colors:[C.blue,C.teal,C.orange,C.purple,C.pink,C.green,C.grey]},
+  '7':{mesa:'Mesa 01 – Principal',winner:'Rivas Arrieta Neimar Andrés',wp:'29.8',
+    analysis:'<strong>Rivas Arrieta Neimar Andrés</strong> ganó con el <strong>29.8%</strong>, seguido de cerca por Peñate Morelo Maria Ángel (27.4%). Con apenas 2 puntos de diferencia, fue una de las elecciones más emocionantes. Con 7 candidatos, el grado 7° tuvo la <strong>mayor pluralidad de opciones</strong> de todo el consejo.',
+    labels:['Rivas Arrieta Neimar Andrés','Peñate Morelo Maria Angel','Martinez Arrieta Miguel Andrés','Alejo Calzadilla Mariangel','Yepez Casarubia Aury Esthela','Voto en Blanco','Machado Lozada Efraín Daniel'],
+    votes:[25,23,10,9,8,6,3],colors:[C.blue,C.teal,C.orange,C.purple,C.pink,C.grey,C.red]},
+  '8':{mesa:'Mesa 02 – Principal',winner:'Díaz Domínguez Rosalía',wp:'27.2',
+    analysis:'<strong>Díaz Domínguez Rosalía</strong> ganó con el <strong>27.2%</strong>, seguida de Martínez Londoño Celeste (19.6%). El campo de 6 candidatos tuvo una distribución relativamente equitativa. El voto en blanco fue de apenas el 3.3%, indicando que los estudiantes identificaron bien sus preferencias.',
+    labels:['Díaz Domínguez Rosalía','Martínez Londoño Celeste','Ruiz Guzmán Ana Karina','Viloria Julio Luis David','Morales Camaño Duván','Villegas Doria Camilo Andrés','Voto en Blanco'],
+    votes:[25,18,13,13,11,9,3],colors:[C.blue,C.teal,C.orange,C.purple,C.pink,C.green,C.grey]},
+  '9':{mesa:'Mesa 03 – Principal',winner:'Jeiris Yolanis Castillo Bravo',wp:'29.4',
+    analysis:'<strong>Jeiris Yolanis Castillo Bravo</strong> ganó con el <strong>29.4%</strong>, seguida de Morales Guzmán Luisa Fernanda (18.8%) y Hoyola Miranda Antonella (17.6%). La distribución entre 5 candidatos, sin que ninguno superara el 30%, refleja una <strong>competencia sana y equilibrada</strong>.',
+    labels:['Jeiris Yolanis Castillo Bravo','Morales Guzmán Luisa Fernanda','Hoyola Miranda Antonella','Reyes Pastrana Rosa Isabel','Flores Ubarnes Khandy Sofía','Voto en Blanco'],
+    votes:[25,16,15,13,10,6],colors:[C.blue,C.teal,C.orange,C.purple,C.pink,C.grey]},
+  '10':{mesa:'Mesa 04 – Principal',winner:'Lopez Mulasco Melissa Andrea',wp:'34.5',
+    analysis:'<strong>Lopez Mulasco Melissa Andrea</strong> ganó con el <strong>34.5%</strong>. Llamativamente, los otros dos candidatos y el voto en blanco obtuvieron <strong>exactamente el mismo porcentaje</strong> (21.8% cada uno), el resultado más particular del consejo, evidenciando una división perfecta entre quienes no optaron por la ganadora.',
+    labels:['Lopez Mulasco Melissa Andrea','Páez Martínez Juan Pablo','Pereira Guevara Andrea Paola','Voto en Blanco'],
+    votes:[19,12,12,12],colors:[C.blue,C.teal,C.orange,C.grey]},
+  '11':{mesa:'Mesa 05 – Principal',winner:'Restrepo Ledesma Gustavo Adolfo',wp:'39.4',
+    analysis:'<strong>Restrepo Ledesma Gustavo Adolfo</strong> ganó con el <strong>39.4%</strong> en un campo de tres candidatos. Sepúlveda Álvarez Silvana quedó segunda (31.8%) y Llorente Petro Dana tercera (28.8%). El voto en blanco fue <strong>nulo (0%)</strong>, siendo 11° el grado con mayor decisión y participación activa.',
+    labels:['Restrepo Ledesma Gustavo Adolfo','Sepúlveda Álvarez Silvana','Llorente Petro Dana','Voto en Blanco'],
+    votes:[26,21,19,0],colors:[C.blue,C.teal,C.orange,C.grey]},
+};
+
+let activeChart=null;
+
+function openDetail(grade){
+  const d=GD[grade];
+  const p=pct(d.votes);
+  document.querySelectorAll('.grade-summary-card').forEach(c=>c.classList.remove('selected'));
+  const card=document.querySelector(`.grade-summary-card[data-grade="${grade}"]`);
+  if(card) card.classList.add('selected');
+
+  const rows=d.labels.map((lbl,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const rk=i===0?'1°':i===1?'2°':i===2?'3°':'·';
+    return `<div class="podium-item">
+      <div class="podium-rank ${rc}">${rk}</div>
+      <div class="podium-name">${lbl}</div>
+      <div class="podium-bar-wrap"><div class="podium-bar" style="width:${p[i]}%;background:${d.colors[i]};"></div></div>
+      <div class="podium-pct">${p[i]}%</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('detailContent').innerHTML=`
+    <div class="chart-card" style="border-top:4px solid var(--primary);">
+      <div class="chart-card-header">
+        <div><div class="chart-card-title">Representante al Consejo</div><div class="chart-card-sub">${d.mesa}</div></div>
+        <div class="grade-badge">Grado ${grade}°</div>
+      </div>
+      <div class="winner-banner" style="margin-bottom:24px;">
+        <div class="winner-trophy">🏆</div>
+        <div class="winner-info"><h3>${d.winner}</h3><p>Representante Ganador/a — Consejo 2026</p></div>
+        <div class="winner-pct">${p[0]}%<span>de los votos</span></div>
+      </div>
+      <div class="pie-podium-grid">
+        <div style="position:relative;height:260px;"><canvas id="detailChart"></canvas></div>
+        <div class="podium-row">${rows}</div>
+      </div>
+      <div class="analysis"><div class="analysis-title">📊 Análisis</div><p>${d.analysis}</p></div>
+    </div>`;
+
+  if(activeChart){activeChart.destroy();activeChart=null;}
+  activeChart=new Chart(document.getElementById('detailChart'),{
+    type:'doughnut',
+    data:{labels:d.labels,datasets:[{data:p,backgroundColor:d.colors,borderWidth:2,borderColor:'#fff',hoverOffset:8}]},
+    options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:12},padding:14,boxWidth:14}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed.toFixed(1)}%`}}}}
+  });
+
+  document.getElementById('detailPanel').classList.add('visible');
+  setTimeout(()=>document.getElementById('detailPanel').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+
+function closeDetail(){
+  document.getElementById('detailPanel').classList.remove('visible');
+  document.querySelectorAll('.grade-summary-card').forEach(c=>c.classList.remove('selected'));
+  if(activeChart){activeChart.destroy();activeChart=null;}
+}
+
+// ── CONTRALORÍA ──
+const ctrlD={b:[21,33,66,37,26,7,79,67,58,56,26],p:[14,17,10,20,13,6,6,10,13,6,17],j:[10,16,7,5,16,4,4,5,9,6,10],w:[10,0,1,4,6,3,3,0,5,4,0]};
+new Chart(document.getElementById('ctrlPie'),{type:'doughnut',data:{labels:['Castro González Bellys Sofía','Padilla Mendoza Yesid David','Contreras Castaño Juan José','Voto en Blanco'],datasets:[{data:pct([ctrlD.b.reduce((a,b)=>a+b,0),ctrlD.p.reduce((a,b)=>a+b,0),ctrlD.j.reduce((a,b)=>a+b,0),ctrlD.w.reduce((a,b)=>a+b,0)]),backgroundColor:[C.blue,C.yellow,C.red,C.grey],borderWidth:2,borderColor:'#fff',hoverOffset:8}]},options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:12},padding:14,boxWidth:14}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed.toFixed(1)}%`}}}}});
+const mesas=['3° (M01-Sep)','3° (M02-Sep)','7°','11°','6° (AL)','3° (AL)','8°','5°','9°','4°','10°'];
+const cpm=mesas.map((_,i)=>{const t=ctrlD.b[i]+ctrlD.p[i]+ctrlD.j[i]+ctrlD.w[i];return{b:+((ctrlD.b[i]/t)*100).toFixed(1),p:+((ctrlD.p[i]/t)*100).toFixed(1),j:+((ctrlD.j[i]/t)*100).toFixed(1),w:+((ctrlD.w[i]/t)*100).toFixed(1)};});
+new Chart(document.getElementById('ctrlBars'),{type:'bar',data:{labels:mesas,datasets:[{label:'Castro González Bellys Sofía',data:cpm.map(m=>m.b),backgroundColor:C.blue},{label:'Padilla Mendoza Yesid David',data:cpm.map(m=>m.p),backgroundColor:C.yellow},{label:'Contreras Castaño Juan José',data:cpm.map(m=>m.j),backgroundColor:C.red},{label:'Voto en Blanco',data:cpm.map(m=>m.w),backgroundColor:C.grey}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{font:{family:'DM Sans',size:11}},grid:{display:false}},y:{stacked:true,max:100,ticks:{callback:v=>v+'%',font:{family:'DM Sans',size:11}}}},plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:12},padding:14,boxWidth:14}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`}}}}});
+
+// ── PERSONERÍA ──
+const persD={p:[16,20,19,19,29,8,30,65,24,64,19],e:[12,27,42,26,26,7,18,14,30,8,26],c:[11,19,21,20,3,1,40,3,26,0,20],w:[0,0,2,1,3,0,4,0,5,0,1]};
+new Chart(document.getElementById('persPie'),{type:'doughnut',data:{labels:['Luis Mateo Peña Mercado','Edgar Joel Vertel Doria','Cristian Lopez Echeverry','Voto en Blanco'],datasets:[{data:pct([persD.p.reduce((a,b)=>a+b,0),persD.e.reduce((a,b)=>a+b,0),persD.c.reduce((a,b)=>a+b,0),persD.w.reduce((a,b)=>a+b,0)]),backgroundColor:[C.teal,C.yellow,C.red,C.grey],borderWidth:2,borderColor:'#fff',hoverOffset:8}]},options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:12},padding:14,boxWidth:14}},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed.toFixed(1)}%`}}}}});
+const ppm=mesas.map((_,i)=>{const t=persD.p[i]+persD.e[i]+persD.c[i]+persD.w[i];return{p:+((persD.p[i]/t)*100).toFixed(1),e:+((persD.e[i]/t)*100).toFixed(1),c:+((persD.c[i]/t)*100).toFixed(1),w:+((persD.w[i]/t)*100).toFixed(1)};});
+new Chart(document.getElementById('persBars'),{type:'bar',data:{labels:mesas,datasets:[{label:'Luis Mateo Peña Mercado',data:ppm.map(m=>m.p),backgroundColor:C.teal},{label:'Edgar Joel Vertel Doria',data:ppm.map(m=>m.e),backgroundColor:C.yellow},{label:'Cristian Lopez Echeverry',data:ppm.map(m=>m.c),backgroundColor:C.red},{label:'Voto en Blanco',data:ppm.map(m=>m.w),backgroundColor:C.grey}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{font:{family:'DM Sans',size:11}},grid:{display:false}},y:{stacked:true,max:100,ticks:{callback:v=>v+'%',font:{family:'DM Sans',size:11}}}},plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:12},padding:14,boxWidth:14}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%`}}}}});
+</script>
+</body>
+</html>
